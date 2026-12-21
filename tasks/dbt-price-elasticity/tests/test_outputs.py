@@ -121,7 +121,12 @@ def get_dbt_project_dir():
     if db_type == 'snowflake':
         return os.environ.get('DBT_PROJECT_DIR_SNOWFLAKE', '/app/dbt_models_snowflake')
     else:
-        return os.environ.get('DBT_PROJECT_DIR_DUCKDB', '/app/dbt_models_duckdb')
+        # The base image points at the sample warehouse. This task asks for
+        # a standalone project, so use it when present and keep custom paths.
+        project = os.environ.get('DBT_PROJECT_DIR_DUCKDB', '/app/dbt_models_duckdb')
+        if project == '/app/dbt_models_duckdb' and os.path.isfile('/app/dbt_project/dbt_project.yml'):
+            return '/app/dbt_project'
+        return project
 
 
 # ============ CONFIGURATION ============
