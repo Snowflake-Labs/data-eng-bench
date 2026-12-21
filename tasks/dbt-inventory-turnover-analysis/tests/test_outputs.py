@@ -285,6 +285,19 @@ def test_basic_quality(conn):
     require(int(neg_current_qty) == 0, f"Negative current_quantity_on_hand rows: {neg_current_qty}")
 
 
+def test_unique_sku_warehouse_id(conn):
+    c, db_type = conn
+    duplicates = execute_scalar(c, db_type, """
+        SELECT COUNT(*) FROM (
+            SELECT sku, warehouse_id
+            FROM analytics.rpt_inventory_turnover_analysis
+            GROUP BY sku, warehouse_id
+            HAVING COUNT(*) > 1
+        ) AS duplicate_keys
+    """)
+    require(duplicates == 0, f"Found {duplicates} duplicate sku, warehouse_id keys")
+
+
 def test_analysis_period_bounds(conn):
     """analysis_period_days is between 1 and 180 (inclusive)."""
     c, db_type = conn
