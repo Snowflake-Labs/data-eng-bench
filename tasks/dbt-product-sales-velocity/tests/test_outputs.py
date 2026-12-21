@@ -468,6 +468,21 @@ class TestDataQuality:
         finally:
             conn.close()
 
+    def test_unique_product_id(self):
+        conn, db_type = get_db_connection()
+        try:
+            duplicates = execute_scalar(conn, db_type, f"""
+                SELECT COUNT(*) FROM (
+                    SELECT product_id
+                    FROM {SCHEMA}.product_sales_velocity
+                    GROUP BY product_id
+                    HAVING COUNT(*) > 1
+                ) AS duplicate_keys
+            """)
+            assert duplicates == 0, f"Found {duplicates} duplicate product_id keys"
+        finally:
+            conn.close()
+
     def test_no_null_category_ids(self):
         """Verify there are no NULL values in the category_id column."""
         conn, db_type = get_db_connection()

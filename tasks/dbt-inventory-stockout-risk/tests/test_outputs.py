@@ -552,6 +552,17 @@ def test_grain_uniqueness(setup):
     try:
         total_rows = execute_scalar(conn, db_type, f"SELECT COUNT(*) FROM {SCHEMA}.fct_stockout_risk")
 
+        # The output omits the IDs, so check its size against the source pairs.
+        expected_rows = execute_scalar(conn, db_type, """
+            SELECT COUNT(*) FROM (
+                SELECT DISTINCT warehouse_id, variant_id
+                FROM INVENTORY.INVENTORY_LEVELS
+                WHERE warehouse_id IS NOT NULL AND variant_id IS NOT NULL
+            ) AS inventory_pairs
+        """)
+        require(total_rows == expected_rows,
+                f"Expected {expected_rows} warehouse/variant rows, got {total_rows}")
+
         duplicates = execute_query(conn, db_type, f"""
             SELECT
                 warehouse_name, product_name, sku,

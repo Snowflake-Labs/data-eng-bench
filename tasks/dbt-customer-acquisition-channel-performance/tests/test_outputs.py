@@ -286,6 +286,19 @@ def test_data_quality(conn):
     require(inv_repeat == 0, f"Found {inv_repeat} rows with invalid repeat_purchase_rate")
 
 
+def test_unique_acquisition_channel(conn):
+    c, db_type = conn
+    duplicates = execute_scalar(c, db_type, f"""
+        SELECT COUNT(*) FROM (
+            SELECT acquisition_channel
+            FROM {SCHEMA}.rpt_customer_acquisition_channel_performance_fixed
+            GROUP BY acquisition_channel
+            HAVING COUNT(*) > 1
+        ) AS duplicate_keys
+    """)
+    require(duplicates == 0, f"Found {duplicates} duplicate acquisition_channel keys")
+
+
 def test_metric_consistency(conn):
     """Test that calculated metrics are consistent."""
     c, db_type = conn

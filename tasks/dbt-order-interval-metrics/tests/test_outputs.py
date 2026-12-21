@@ -486,6 +486,10 @@ class TestPhase3Data:
         assert len(customer_rows) > 0, "No customer data found"
         print(f"Found {len(customer_rows)} customers")
 
+    def test_unique_customer_id(self, customer_rows):
+        keys = {row[0] for row in customer_rows}
+        assert len(keys) == len(customer_rows), "Expected one row per customer_id"
+
     def test_total_orders_positive(self, customer_rows):
         """Validate total_orders is positive for all customers."""
         for row in customer_rows:

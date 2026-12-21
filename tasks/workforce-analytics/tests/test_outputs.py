@@ -538,8 +538,8 @@ class TestPhase3DimensionTables:
         SELECT COUNT(*) as total, COUNT(DISTINCT employee_key) as unique_keys
         FROM {MODEL_SCHEMA}.dim_hr__employees
         """
-        result = execute_query(query)
-        # Verify counts match
+        total, unique_keys = execute_query(query)[0]
+        assert total == unique_keys, "Expected unique, non-null employee_key values"
 
     def test_dim_employees_full_name_populated(self):
         """Test full_name is populated."""

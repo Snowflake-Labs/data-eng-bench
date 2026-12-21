@@ -505,6 +505,9 @@ class TestPhase8RiskAssessment:
     def test_risk_customer_count(self, risk_rows, summary_rows):
         """Verify risk assessment has the same number of customers as account summary."""
         assert len(risk_rows) == len(summary_rows)
+        risk_ids = {row[0] for row in risk_rows}
+        summary_ids = {row[0] for row in summary_rows}
+        assert risk_ids == summary_ids, "Risk assessment must cover the same customers as the account summary"
 
     def test_payment_frequency_valid(self, risk_rows):
         """Verify payment_frequency is HIGH, MEDIUM, or LOW for all customers."""

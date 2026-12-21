@@ -318,6 +318,19 @@ def test_data_quality(conn):
     require(non_mono == 0, f"Found {non_mono} rows where forecasts are not non-decreasing")
 
 
+def test_unique_customer_id(conn):
+    c, db_type = conn
+    duplicates = execute_scalar(c, db_type, """
+        SELECT COUNT(*) FROM (
+            SELECT customer_id
+            FROM analytics.rpt_customer_cltv_forecast
+            GROUP BY customer_id
+            HAVING COUNT(*) > 1
+        ) AS duplicate_keys
+    """)
+    require(duplicates == 0, f"Found {duplicates} duplicate customer_id keys")
+
+
 def test_single_as_of_date(conn):
     """Test that all rows have the same as_of_date value.
 

@@ -246,6 +246,10 @@ class TestStructure:
                 assert val is not None, f"NULL value found in row: {row}"
         print(f"No NULL values found in {len(risk_rows)} rows")
 
+    def test_unique_customer_id(self, risk_rows):
+        keys = {row[0] for row in risk_rows}
+        assert len(keys) == len(risk_rows), "Expected one row per customer_id"
+
     def test_customer_count(self, risk_rows):
         """Validate total customer count."""
         actual = len(risk_rows)

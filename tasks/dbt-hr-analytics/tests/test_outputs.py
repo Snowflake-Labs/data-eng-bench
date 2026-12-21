@@ -494,6 +494,18 @@ class TestPhase3MartModels:
 
         assert result[0][0] == 0, "mart_org_structure contains non-ACTIVE employees"
 
+    def test_unique_employee_id(self, db_conn):
+        conn, db_type = db_conn
+        duplicates = execute_scalar(conn, db_type, f"""
+            SELECT COUNT(*) FROM (
+                SELECT employee_id
+                FROM {MARTS_SCHEMA}.mart_org_structure
+                GROUP BY employee_id
+                HAVING COUNT(*) > 1
+            ) AS duplicate_keys
+        """)
+        assert duplicates == 0, f"Found {duplicates} duplicate employee_id keys"
+
     def test_mart_org_structure_manager_flags(self, db_conn):
         """mart_org_structure correctly identifies managers and overloaded managers."""
         conn, db_type = db_conn

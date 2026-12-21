@@ -562,6 +562,10 @@ def test_reconciliation(setup_and_connection):
                     result.append(val)
         return tuple(result)
 
+    # Set comparison below would otherwise discard duplicate report rows.
+    require(len(actual) == len(expected),
+            f"Expected {len(expected)} attribution rows, got {len(actual)}")
+
     exp_set = set(normalize_row(r) for r in expected)
     act_set = set(normalize_row(r) for r in actual)
     missing = list(exp_set - act_set)

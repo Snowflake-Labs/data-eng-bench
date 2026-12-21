@@ -219,9 +219,10 @@ def component_3_row_count():
     """All warehouses with shipments must be included."""
     conn, db_type = get_db_connection()
     try:
-        output_count = execute_scalar(conn, db_type, """
-            SELECT COUNT(*) FROM main.rpt_warehouse_fulfillment
-        """)
+        output_count, unique_count = execute_query(conn, db_type, """
+            SELECT COUNT(*), COUNT(DISTINCT warehouse_id) FROM main.rpt_warehouse_fulfillment
+        """)[0]
+        require(output_count == unique_count, "Expected one row per non-null warehouse_id")
 
         # Count distinct warehouses that have shipments
         source_count = execute_scalar(conn, db_type, """
