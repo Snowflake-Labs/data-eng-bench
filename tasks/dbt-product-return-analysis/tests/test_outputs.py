@@ -208,9 +208,10 @@ def component_3_row_count():
     """All products with sales must be included (within +/-5% tolerance)."""
     conn, db_type = get_db_connection()
     try:
-        output_count = execute_scalar(conn, db_type, """
-            SELECT COUNT(*) FROM main.rpt_product_returns
-        """)
+        output_count, unique_count = execute_query(conn, db_type, """
+            SELECT COUNT(*), COUNT(DISTINCT product_id) FROM main.rpt_product_returns
+        """)[0]
+        require(output_count == unique_count, "Expected one row per non-null product_id")
 
         # Count distinct products that have been sold (using intermediate models)
         source_count = execute_scalar(conn, db_type, """
