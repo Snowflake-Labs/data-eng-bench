@@ -191,9 +191,10 @@ def component_2_no_inf_nan_values():
 def component_3_row_count():
     conn, db_type = get_db_connection()
     try:
-        output_count = execute_scalar(conn, db_type, """
-            SELECT COUNT(*) FROM main.rpt_warehouse_rebalancing
-        """)
+        output_count, unique_count = execute_query(conn, db_type, """
+            SELECT COUNT(*), COUNT(DISTINCT variant_id) FROM main.rpt_warehouse_rebalancing
+        """)[0]
+        require(output_count == unique_count, "Expected one row per non-null variant_id")
 
         source_count = execute_scalar(conn, db_type, """
             SELECT COUNT(DISTINCT il.variant_id)
