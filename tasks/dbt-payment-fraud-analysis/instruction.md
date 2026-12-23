@@ -60,6 +60,6 @@ Configure with `type: snowflake` using password authentication:
 - Use `PROCESSED_AT` as the payment date for all date-based calculations. Do NOT use `created_at` or `coalesce(processed_at, created_at)`.
 - Calculate `days_active` as `GREATEST(DATEDIFF('day', MIN(processed_at), MAX(processed_at)), 1)` — do NOT add 1 to the DATEDIFF result. The GREATEST ensures a minimum value of 1 for customers with only one payment.
 
-**fraud_risk_summary**: `risk_level`, `order_count`, `total_payment_amount`, `avg_fraud_score`, `failed_payment_count`, `pct_of_total_orders`
+**fraud_risk_summary**: `risk_level`, `order_count`, `total_payment_amount`, `avg_fraud_score`, `failed_payment_count`, `pct_of_total_orders` (share of all orders in this risk level as a fraction between 0 and 1, not a percentage)
 
 **payment_anomalies** (at least 1 flag): `payment_id`, `order_id`, `customer_id`, `payment_method`, `amount`, `processed_at`, `fraud_score`, `risk_level`, `anomaly_flags` (comma-separated), `anomaly_count`

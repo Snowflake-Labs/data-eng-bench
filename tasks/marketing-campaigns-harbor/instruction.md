@@ -168,7 +168,7 @@ One row per customer_id from combined stg_marketing__promotion_redemptions and s
 |--------|-------------|
 | customer_id | Group key |
 | cohort_month | Month of first redemption (truncated to month start) |
-| first_redemption_date | Date of first redemption |
+| first_redemption_date | Timestamp of first redemption (earliest redeemed_at, not truncated to a date) |
 | total_redemptions | Total number of redemptions |
 | total_discount | Sum of all discount amounts |
 
