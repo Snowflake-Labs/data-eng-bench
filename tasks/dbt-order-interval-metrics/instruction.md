@@ -121,7 +121,7 @@ Based on avg_days_between_orders:
 - 'Rare' when avg_days_between_orders >= 180
 
 ### Customer Tier Classification Rules
-Divide customers into four equal-sized groups (quartiles) by total_revenue:
+Divide customers into quartiles with `NTILE(4)` ordered by total_revenue ascending (quartile 1 = lowest revenue; when the customer count is not divisible by 4, the lower quartiles are one customer larger):
 - 'Platinum' for customers in the top 25% by revenue
 - 'Gold' for customers in the 50th-75th percentile
 - 'Silver' for customers in the 25th-50th percentile
